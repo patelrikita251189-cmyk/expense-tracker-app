@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ExpenseTrack">
+<title>ExpenseTrack</title>
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-dark: #3730A3;
+  --primary-light: #EEF2FF;
+  --success: #10B981;
+  --success-light: #D1FAE5;
+  --danger: #EF4444;
+  --danger-light: #FEE2E2;
+  --warning: #F59E0B;
+  --warning-light: #FEF3C7;
+  --text: #1E293B;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+  --bg: #F1F5F9;
+  --card: #FFFFFF;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 20px rgba(79,70,229,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif; background: var(--bg); max-width: 480px; margin: 0 auto; min-height: 100vh; color: var(--text); }
+
+/* LOGIN SCREEN */
+.login-screen {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 30px 24px;
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #06B6D4 100%);
+}
+.login-logo { font-size: 60px; margin-bottom: 16px; }
+.login-title { font-size: 32px; font-weight: 900; color: #fff; margin-bottom: 8px; letter-spacing: -1px; }
+.login-sub { font-size: 15px; color: rgba(255,255,255,0.75); margin-bottom: 50px; text-align: center; line-height: 1.5; }
+.login-card { background: #fff; border-radius: 24px; padding: 28px 24px; width: 100%; max-width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+.login-card-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.login-card-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.google-btn {
+  width: 100%; padding: 14px 20px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: #fff; display: flex; align-items: center; justify-content: center; gap: 12px;
+  font-size: 15px; font-weight: 700; color: var(--text); cursor: pointer;
+  transition: all 0.2s; font-family: inherit; margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.google-btn:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(79,70,229,0.15); }
+.google-btn:active { transform: scale(0.98); }
+.google-icon { width: 22px; height: 22px; }
+.login-note { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 16px; line-height: 1.5; }
+.login-loading { text-align: center; padding: 20px; }
+.login-loading-text { font-size: 14px; color: var(--text-muted); margin-top: 12px; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #06B6D4 100%);
+  padding: 52px 20px 20px; position: relative; overflow: hidden;
+}
+.header::before { content:''; position:absolute; top:-40px; right:-40px; width:180px; height:180px; background:rgba(255,255,255,0.07); border-radius:50%; }
+.header::after { content:''; position:absolute; bottom:-60px; left:-20px; width:140px; height:140px; background:rgba(255,255,255,0.05); border-radius:50%; }
+.header-inner { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-start; }
+.header-left { flex: 1; }
+.app-name { font-size:20px; font-weight:900; color:#fff; letter-spacing:-0.5px; }
+.user-info { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.user-avatar { width:28px; height:28px; border-radius:50%; border:2px solid rgba(255,255,255,0.4); object-fit:cover; }
+.user-avatar-placeholder { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:14px; }
+.user-name { font-size:12px; color:rgba(255,255,255,0.85); font-weight:600; }
+.signout-btn { font-size:10px; color:rgba(255,255,255,0.6); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:20px; padding:3px 10px; cursor:pointer; font-family:inherit; margin-left:4px; }
+.header-stat { text-align:right; }
+.header-stat-val { font-size:24px; font-weight:900; color:#fff; letter-spacing:-1px; }
+.header-stat-lbl { font-size:10px; color:rgba(255,255,255,0.7); margin-top:2px; }
+
+/* TABS */
+.tabs { display:flex; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow-x:auto; }
+.tab { flex:1; padding:12px 4px; text-align:center; font-size:10px; font-weight:700; color:var(--text-muted); border-bottom:3px solid transparent; cursor:pointer; white-space:nowrap; min-width:56px; transition:all 0.2s; }
+.tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+.tab-icon { font-size:15px; display:block; margin-bottom:2px; }
+
+/* BODY */
+.body { padding:16px; padding-bottom:40px; }
+.screen { display:none; }
+.screen.active { display:block; }
+
+/* CARDS */
+.card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px; margin-bottom:14px; border:1px solid rgba(226,232,240,0.8); }
+.card-title { font-size:11px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:14px; display:flex; align-items:center; gap:6px; }
+
+/* INPUTS */
+input[type=date],input[type=number],input[type=text],select { width:100%; padding:12px 14px; border-radius:var(--radius-sm); border:1.5px solid var(--border); font-size:14px; outline:none; margin-bottom:12px; background:var(--bg); color:var(--text); font-family:inherit; transition:border-color 0.2s; -webkit-appearance:none; appearance:none; }
+input:focus,select:focus { border-color:var(--primary); background:#fff; }
+.input-label { font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px; display:block; }
+
+/* BUTTONS */
+.btn-full { width:100%; padding:14px; border-radius:var(--radius-sm); border:none; font-weight:800; font-size:14px; cursor:pointer; color:#fff; font-family:inherit; margin-top:2px; display:flex; align-items:center; justify-content:center; gap:8px; }
+.btn-primary { background:linear-gradient(135deg,var(--primary),#7C3AED); }
+.btn-danger { background:linear-gradient(135deg,#DC2626,var(--danger)); }
+
+/* PAYMENT TOGGLE */
+.mode-toggle { display:flex; background:var(--bg); border-radius:var(--radius-sm); padding:4px; margin-bottom:12px; gap:4px; border:1px solid var(--border); }
+.mode-btn { flex:1; padding:10px; border-radius:8px; text-align:center; font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer; border:none; background:transparent; font-family:inherit; transition:all 0.2s; }
+.mode-btn.active { background:var(--primary); color:#fff; box-shadow:0 2px 8px rgba(79,70,229,0.3); }
+
+/* CATEGORY GRID */
+.cat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+.cat-item { display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px; border-radius:var(--radius-sm); border:1.5px solid var(--border); background:var(--bg); cursor:pointer; font-size:9px; font-weight:700; color:var(--text-muted); text-align:center; }
+.cat-item.selected { border-color:var(--primary); background:var(--primary-light); color:var(--primary); }
+.cat-emoji { font-size:20px; }
+
+/* EXPENSE ROW */
+.exp-row { display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--border); }
+.exp-emoji { font-size:22px; width:38px; height:38px; background:var(--primary-light); border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.exp-info { flex:1; min-width:0; }
+.exp-cat { font-size:13px; font-weight:700; color:var(--text); }
+.exp-meta { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.exp-note { font-size:11px; color:var(--text-muted); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.exp-right { text-align:right; flex-shrink:0; }
+.exp-amt { font-size:14px; font-weight:900; color:var(--text); }
+.exp-del { font-size:10px; color:var(--danger); background:none; border:none; cursor:pointer; margin-top:4px; font-weight:700; font-family:inherit; }
+
+/* STAT BOX */
+.stat-box { background:linear-gradient(135deg,#4F46E5,#7C3AED); border-radius:var(--radius); padding:20px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; color:#fff; box-shadow:0 8px 24px rgba(79,70,229,0.25); }
+.stat-val { font-size:28px; font-weight:900; letter-spacing:-1px; }
+.stat-lbl { font-size:11px; opacity:0.75; margin-top:4px; font-weight:600; }
+.stat-icon { font-size:36px; opacity:0.8; }
+
+/* FILTER CHIPS */
+.chip-row { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; padding-bottom:2px; }
+.chip { flex-shrink:0; padding:7px 14px; border-radius:20px; border:1.5px solid var(--border); background:var(--bg); font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer; white-space:nowrap; }
+.chip.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+
+/* BUDGET ROW */
+.budget-item { margin-bottom:16px; }
+.budget-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.budget-cat { font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; }
+.budget-nums { font-size:12px; color:var(--text-muted); font-weight:600; }
+.budget-bar-bg { height:8px; background:var(--bg); border-radius:20px; overflow:hidden; border:1px solid var(--border); }
+.budget-bar-fill { height:100%; border-radius:20px; transition:width 0.3s; }
+.budget-input-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.budget-input-row input { margin-bottom:0; }
+.budget-save-btn { flex-shrink:0; padding:11px 14px; border-radius:var(--radius-sm); border:none; background:var(--primary-light); color:var(--primary); font-weight:700; font-size:12px; cursor:pointer; font-family:inherit; }
+
+/* ALERTS */
+.msg { padding:12px 14px; border-radius:var(--radius-sm); margin-bottom:12px; font-size:13px; font-weight:600; border:1px solid; display:flex; align-items:center; gap:8px; }
+.msg-success { background:var(--success-light); color:#065F46; border-color:#6EE7B7; }
+.msg-error { background:var(--danger-light); color:#991B1B; border-color:#FCA5A5; }
+.msg-warning { background:var(--warning-light); color:#92400E; border-color:#FCD34D; }
+
+.no-items { text-align:center; padding:24px; color:var(--text-muted); font-size:13px; }
+.no-items-icon { font-size:36px; margin-bottom:8px; }
+.month-nav { display:flex; align-items:center; justify-content:space-between; }
+.month-arrow { background:var(--primary-light); border:none; width:36px; height:36px; border-radius:50%; font-size:18px; color:var(--primary); font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.month-label-text { font-size:15px; font-weight:800; color:var(--text); }
+.currency-option { display:flex; justify-content:space-between; align-items:center; padding:13px 14px; border-radius:var(--radius-sm); border:1.5px solid var(--border); margin-bottom:8px; background:var(--bg); cursor:pointer; font-size:14px; transition:all 0.2s; }
+.currency-option.selected { border-color:var(--primary); background:var(--primary-light); color:var(--primary); font-weight:700; }
+.saved-msg { background:var(--success-light); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:14px; border:1px solid #6EE7B7; color:#065F46; font-weight:600; font-size:13px; display:flex; align-items:center; gap:8px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-logo">💰</div>
+  <div class="login-title">ExpenseTrack</div>
+  <div class="login-sub">Your personal expense tracker.<br>Sign in to access your data securely.</div>
+  <div class="login-card">
+    <div class="login-card-title">Welcome back 👋</div>
+    <div class="login-card-sub">Sign in to continue to ExpenseTrack</div>
+    <div id="loginContent">
+      <button class="google-btn" onclick="signInWithGoogle()">
+        <svg class="google-icon" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Continue with Google
+      </button>
+      <div class="login-note">🔒 Your data is private and secure.<br>Each user has their own separate records.</div>
+    </div>
+    <div id="loginLoading" class="login-loading" style="display:none">
+      <div class="spinner"></div>
+      <div class="login-loading-text">Signing you in...</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="app-name">💰 ExpenseTrack</div>
+        <div class="user-info">
+          <img id="userAvatar" class="user-avatar" src="" style="display:none">
+          <div id="userAvatarPlaceholder" class="user-avatar-placeholder">👤</div>
+          <span class="user-name" id="userName">Loading...</span>
+          <button class="signout-btn" onclick="signOut()">Sign Out</button>
+        </div>
+      </div>
+      <div class="header-stat">
+        <div class="header-stat-val" id="headerMonthTotal">0</div>
+        <div class="header-stat-lbl">Spent this month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('add',this)"><span class="tab-icon">➕</span>Add</div>
+    <div class="tab" onclick="showTab('history',this)"><span class="tab-icon">📋</span>History</div>
+    <div class="tab" onclick="showTab('budgets',this)"><span class="tab-icon">🎯</span>Budgets</div>
+    <div class="tab" onclick="showTab('settings',this)"><span class="tab-icon">⚙️</span>Settings</div>
+  </div>
+
+  <!-- ADD TAB -->
+  <div id="tab-add" class="screen active">
+    <div class="body">
+      <div id="addMsg"></div>
+      <div class="card">
+        <div class="card-title">💵 New Expense</div>
+        <label class="input-label">Amount</label>
+        <input type="number" id="addAmount" placeholder="0.00" step="0.01" min="0">
+        <label class="input-label">Category</label>
+        <div class="cat-grid" id="catGrid"></div>
+        <label class="input-label">Payment Method</label>
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="payCash" onclick="setPayMethod('Cash')">💵 Cash</button>
+          <button class="mode-btn" id="payCard" onclick="setPayMethod('Card')">💳 Card</button>
+        </div>
+        <label class="input-label">Date</label>
+        <input type="date" id="addDate">
+        <label class="input-label">Note (optional)</label>
+        <input type="text" id="addNote" placeholder="e.g. Lunch with team" maxlength="80">
+        <button class="btn-full btn-primary" onclick="handleAddExpense()">➕ Add Expense</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 Today's Expenses</div>
+        <div id="todayList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" class="screen">
+    <div class="body">
+      <div class="card">
+        <div class="card-title">📆 Select Month</div>
+        <div class="month-nav">
+          <button class="month-arrow" onclick="changeMonth(-1)">‹</button>
+          <span class="month-label-text" id="monthLabel"></span>
+          <button class="month-arrow" onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div>
+          <div class="stat-val" id="monthTotal">0</div>
+          <div class="stat-lbl">Total spent</div>
+        </div>
+        <div class="stat-icon">📊</div>
+      </div>
+      <div class="chip-row" id="catChips"></div>
+      <div class="card">
+        <div class="card-title" id="historyListTitle">📋 Expenses</div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUDGETS TAB -->
+  <div id="tab-budgets" class="screen">
+    <div class="body">
+      <div id="budgetMsg"></div>
+      <div class="card">
+        <div class="card-title">🎯 Monthly Budgets by Category</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">Set a monthly limit per category. You'll see a warning when you're close to or over the limit.</p>
+        <div id="budgetList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="tab-settings" class="screen">
+    <div class="body">
+      <div id="settingsSavedMsg" style="display:none" class="saved-msg">✅ Settings saved successfully!</div>
+      <div class="card">
+        <div class="card-title">👤 Account</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:8px 0">
+          <img id="settingsAvatar" src="" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--primary-light);display:none">
+          <div>
+            <div style="font-weight:700;font-size:15px;color:var(--text)" id="settingsName">Loading...</div>
+            <div style="font-size:12px;color:var(--text-muted)" id="settingsEmail"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💱 Currency</div>
+        <div class="currency-option" id="cur-GBP" onclick="selectCurrency('GBP')">£ British Pound (GBP) <span id="chk-GBP" style="display:none">✓</span></div>
+        <div class="currency-option" id="cur-USD" onclick="selectCurrency('USD')">$ US Dollar (USD) <span id="chk-USD" style="display:none">✓</span></div>
+        <div class="currency-option" id="cur-EUR" onclick="selectCurrency('EUR')">€ Euro (EUR) <span id="chk-EUR" style="display:none">✓</span></div>
+        <div class="currency-option" id="cur-INR" onclick="selectCurrency('INR')">₹ Indian Rupee (INR) <span id="chk-INR" style="display:none">✓</span></div>
+        <button class="btn-full btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, remove, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut as fbSignOut, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDgkCQZZJUVHTSyDJZmc1diYjGOLU9uRk8",
+  authDomain: "mytime-7a18e.firebaseapp.com",
+  databaseURL: "https://mytime-7a18e-default-rtdb.firebaseio.com",
+  projectId: "mytime-7a18e",
+  storageBucket: "mytime-7a18e.firebasestorage.app",
+  messagingSenderId: "236065333382",
+  appId: "1:236065333382:web:b173234e219a9589733107"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+provider.addScope('email');
+provider.addScope('profile');
+setPersistence(auth, browserLocalPersistence);
+
+const CATEGORIES = [
+  { id: 'food', name: 'Food & Dining', emoji: '🍔' },
+  { id: 'groceries', name: 'Groceries', emoji: '🛒' },
+  { id: 'transport', name: 'Transport', emoji: '🚗' },
+  { id: 'shopping', name: 'Shopping', emoji: '🛍️' },
+  { id: 'bills', name: 'Bills & Utilities', emoji: '💡' },
+  { id: 'entertainment', name: 'Entertainment', emoji: '🎬' },
+  { id: 'health', name: 'Health', emoji: '🏥' },
+  { id: 'other', name: 'Other', emoji: '📦' }
+];
+
+let expenses = [];
+let budgets = {};
+let settings = { currency: 'GBP' };
+let currentUser = null;
+let selectedCategory = 'food';
+let selectedPayMethod = 'Cash';
+let historyMonth = '';
+let historyCategoryFilter = 'all';
+let unsubExpenses = null;
+let unsubSettings = null;
+
+function pad(n){return n.toString().padStart(2,'0');}
+function fmtDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+function displayDate(dateStr){
+  const [y,m,d]=dateStr.split('-').map(Number);
+  const dt=new Date(y,m-1,d);
+  return dt.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function currSym(){
+  return {GBP:'£',USD:'$',EUR:'€',INR:'₹'}[settings.currency||'GBP'];
+}
+function fmtAmt(n){ return currSym() + Number(n||0).toFixed(2); }
+function catInfo(id){ return CATEGORIES.find(c=>c.id===id) || CATEGORIES[CATEGORIES.length-1]; }
+
+// ===== AUTH =====
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    sessionStorage.removeItem('googleSignInPending');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    updateUserUI(user);
+    document.getElementById('addDate').value = fmtDate(new Date());
+    historyMonth = `${new Date().getFullYear()}-${pad(new Date().getMonth()+1)}`;
+    buildCategoryGrid();
+    listenToData();
+  } else {
+    currentUser = null;
+    const pending = sessionStorage.getItem('googleSignInPending');
+    if (!pending) {
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('loginLoading').style.display = 'none';
+      document.getElementById('loginContent').style.display = 'block';
+    }
+    if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
+    if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+  }
+});
+
+document.getElementById('loginContent').style.display = 'none';
+document.getElementById('loginLoading').style.display = 'block';
+getRedirectResult(auth).then((result) => {
+  if (!(result && result.user)) {
+    document.getElementById('loginLoading').style.display = 'none';
+    document.getElementById('loginContent').style.display = 'block';
+  }
+}).catch(() => {
+  document.getElementById('loginLoading').style.display = 'none';
+  document.getElementById('loginContent').style.display = 'block';
+});
+
+function updateUserUI(user) {
+  document.getElementById('userName').textContent = user.displayName || user.email;
+  document.getElementById('settingsName').textContent = user.displayName || 'User';
+  document.getElementById('settingsEmail').textContent = user.email;
+  if (user.photoURL) {
+    document.getElementById('userAvatar').src = user.photoURL;
+    document.getElementById('userAvatar').style.display = 'block';
+    document.getElementById('userAvatarPlaceholder').style.display = 'none';
+    document.getElementById('settingsAvatar').src = user.photoURL;
+    document.getElementById('settingsAvatar').style.display = 'block';
+  }
+}
+
+window.signInWithGoogle = async function() {
+  document.getElementById('loginContent').style.display = 'none';
+  document.getElementById('loginLoading').style.display = 'block';
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (popupError) {
+    try {
+      sessionStorage.setItem('googleSignInPending', 'true');
+      await signInWithRedirect(auth, provider);
+    } catch (redirectError) {
+      sessionStorage.removeItem('googleSignInPending');
+      document.getElementById('loginLoading').style.display = 'none';
+      document.getElementById('loginContent').style.display = 'block';
+      alert('Sign in failed: ' + redirectError.message);
+    }
+  }
+};
+
+window.signOut = async function() {
+  if (confirm('Are you sure you want to sign out?')) {
+    await fbSignOut(auth);
+  }
+};
+
+// ===== FIREBASE DATA =====
+function getUserPath() { return `expenseUsers/${currentUser.uid}`; }
+
+function listenToData() {
+  if (unsubExpenses) unsubExpenses();
+  unsubExpenses = onValue(ref(db, `${getUserPath()}/expenses`), (snapshot) => {
+    expenses = [];
+    if (snapshot.exists()) {
+      snapshot.forEach(child => { expenses.push({ key: child.key, ...child.val() }); });
+    }
+    refreshAll();
+  }, () => showMsg('addMsg','error','⚠️ Connection error. Check your internet.'));
+
+  if (unsubSettings) unsubSettings();
+  unsubSettings = onValue(ref(db, `${getUserPath()}/settings`), (snapshot) => {
+    if (snapshot.exists()) settings = { currency: 'GBP', ...snapshot.val() };
+    applySettingsUI();
+    refreshAll();
+  });
+
+  onValue(ref(db, `${getUserPath()}/budgets`), (snapshot) => {
+    budgets = snapshot.exists() ? snapshot.val() : {};
+    renderBudgets();
+    refreshAll();
+  });
+}
+
+async function addExpenseRecord(record) {
+  try { await push(ref(db, `${getUserPath()}/expenses`), record); return true; }
+  catch(e) { showMsg('addMsg','error','❌ Failed to save. Check internet.'); return false; }
+}
+async function deleteExpenseRecord(key) {
+  try { await remove(ref(db, `${getUserPath()}/expenses/${key}`)); }
+  catch(e) { console.error('Delete failed', e); }
+}
+async function saveBudgetsToDb() {
+  try { await update(ref(db, `${getUserPath()}`), { budgets }); }
+  catch(e) { showMsg('budgetMsg','error','❌ Failed to save budgets.'); }
+}
+async function saveSettingsToDb() {
+  try { await update(ref(db, `${getUserPath()}`), { settings }); }
+  catch(e) { console.error('Settings save failed', e); }
+}
+
+// ===== CATEGORY GRID (Add tab) =====
+function buildCategoryGrid() {
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = CATEGORIES.map(c =>
+    `<div class="cat-item${c.id===selectedCategory?' selected':''}" data-cat="${c.id}" onclick="selectCategory('${c.id}')">
+      <div class="cat-emoji">${c.emoji}</div>${c.name.split(' ')[0]}
+    </div>`).join('');
+}
+window.selectCategory = function(id) {
+  selectedCategory = id;
+  document.querySelectorAll('#catGrid .cat-item').forEach(el => {
+    el.classList.toggle('selected', el.dataset.cat === id);
+  });
+};
+window.setPayMethod = function(m) {
+  selectedPayMethod = m;
+  document.getElementById('payCash').classList.toggle('active', m==='Cash');
+  document.getElementById('payCard').classList.toggle('active', m==='Card');
+};
+
+// ===== ADD EXPENSE =====
+window.handleAddExpense = async function() {
+  const amount = parseFloat(document.getElementById('addAmount').value);
+  const date = document.getElementById('addDate').value;
+  const note = document.getElementById('addNote').value.trim();
+  if (!amount || amount <= 0) { showMsg('addMsg','error','⚠️ Enter a valid amount.'); return; }
+  if (!date) { showMsg('addMsg','error','⚠️ Select a date.'); return; }
+  const record = { amount, category: selectedCategory, paymentMethod: selectedPayMethod, date, note, ts: new Date().toISOString() };
+  const ok = await addExpenseRecord(record);
+  if (ok) {
+    document.getElementById('addAmount').value = '';
+    document.getElementById('addNote').value = '';
+    showMsg('addMsg','success','✅ Expense added!');
+    checkBudgetAlert(selectedCategory, date);
+  }
+};
+
+function checkBudgetAlert(catId, dateStr) {
+  const monthKey = dateStr.slice(0,7);
+  const limit = budgets[catId];
+  if (!limit) return;
+  const spent = expenses.filter(e => e.category===catId && e.date.startsWith(monthKey)).reduce((s,e)=>s+Number(e.amount),0);
+  const pct = spent / limit;
+  if (pct >= 1) {
+    showMsg('addMsg','error', `🚨 Over budget for ${catInfo(catId).name}: ${fmtAmt(spent)} of ${fmtAmt(limit)} spent this month.`);
+  } else if (pct >= 0.8) {
+    showMsg('addMsg','warning', `⚠️ Nearing limit for ${catInfo(catId).name}: ${fmtAmt(spent)} of ${fmtAmt(limit)} spent this month.`);
+  }
+}
+
+// ===== TODAY LIST (Add tab) =====
+function renderTodayList() {
+  const today = fmtDate(new Date());
+  const list = expenses.filter(e => e.date === today).sort((a,b)=>b.ts.localeCompare(a.ts));
+  const el = document.getElementById('todayList');
+  el.innerHTML = list.length ? list.map(expenseRowHTML).join('') :
+    '<div class="no-items"><div class="no-items-icon">🧾</div>No expenses logged today yet.</div>';
+}
+
+function expenseRowHTML(e) {
+  const c = catInfo(e.category);
+  return `<div class="exp-row">
+    <div class="exp-emoji">${c.emoji}</div>
+    <div class="exp-info">
+      <div class="exp-cat">${c.name}</div>
+      <div class="exp-meta">${e.paymentMethod} · ${displayDate(e.date)}</div>
+      ${e.note ? `<div class="exp-note">${escapeHtml(e.note)}</div>` : ''}
+    </div>
+    <div class="exp-right">
+      <div class="exp-amt">${fmtAmt(e.amount)}</div>
+      <button class="exp-del" onclick="handleDelete('${e.key}')">Delete</button>
+    </div>
+  </div>`;
+}
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+
+window.handleDelete = async function(key) {
+  if (confirm('Delete this expense?')) await deleteExpenseRecord(key);
+};
+
+// ===== HISTORY TAB =====
+function getMonthLabel(monthStr) {
+  const [y,m] = monthStr.split('-').map(Number);
+  return new Date(y,m-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+}
+window.changeMonth = function(dir) {
+  const [y,m] = historyMonth.split('-').map(Number);
+  const d = new Date(y, m-1+dir, 1);
+  historyMonth = `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+  renderHistory();
+};
+function buildCatChips() {
+  const el = document.getElementById('catChips');
+  const chips = [{id:'all',name:'All',emoji:'📋'}, ...CATEGORIES];
+  el.innerHTML = chips.map(c =>
+    `<div class="chip${historyCategoryFilter===c.id?' active':''}" onclick="setHistoryFilter('${c.id}')">${c.emoji} ${c.name.split(' ')[0]}</div>`
+  ).join('');
+}
+window.setHistoryFilter = function(id) {
+  historyCategoryFilter = id;
+  renderHistory();
+};
+function renderHistory() {
+  document.getElementById('monthLabel').textContent = getMonthLabel(historyMonth);
+  buildCatChips();
+  let list = expenses.filter(e => e.date.startsWith(historyMonth));
+  if (historyCategoryFilter !== 'all') list = list.filter(e => e.category === historyCategoryFilter);
+  list.sort((a,b)=>b.date.localeCompare(a.date) || b.ts.localeCompare(a.ts));
+  const total = list.reduce((s,e)=>s+Number(e.amount),0);
+  document.getElementById('monthTotal').textContent = fmtAmt(total);
+  document.getElementById('historyListTitle').textContent = `📋 Expenses (${list.length})`;
+  document.getElementById('historyList').innerHTML = list.length ? list.map(expenseRowHTML).join('') :
+    '<div class="no-items"><div class="no-items-icon">📭</div>No expenses for this filter.</div>';
+}
+
+// ===== BUDGETS TAB =====
+function renderBudgets() {
+  const el = document.getElementById('budgetList');
+  const monthKey = `${new Date().getFullYear()}-${pad(new Date().getMonth()+1)}`;
+  el.innerHTML = CATEGORIES.map(c => {
+    const limit = budgets[c.id] || 0;
+    const spent = expenses.filter(e => e.category===c.id && e.date.startsWith(monthKey)).reduce((s,e)=>s+Number(e.amount),0);
+    const pct = limit ? Math.min(100, Math.round((spent/limit)*100)) : 0;
+    let barColor = 'var(--success)';
+    if (limit && spent/limit >= 1) barColor = 'var(--danger)';
+    else if (limit && spent/limit >= 0.8) barColor = 'var(--warning)';
+    return `<div class="budget-item">
+      <div class="budget-head">
+        <div class="budget-cat">${c.emoji} ${c.name}</div>
+        <div class="budget-nums">${fmtAmt(spent)} ${limit ? '/ '+fmtAmt(limit) : ''}</div>
+      </div>
+      <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:${limit?pct:0}%;background:${barColor}"></div></div>
+      <div class="budget-input-row">
+        <input type="number" min="0" step="1" placeholder="Set monthly limit" id="budgetInput-${c.id}" value="${limit||''}">
+        <button class="budget-save-btn" onclick="saveBudget('${c.id}')">Save</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.saveBudget = async function(catId) {
+  const val = parseFloat(document.getElementById(`budgetInput-${catId}`).value);
+  budgets[catId] = val > 0 ? val : null;
+  if (!budgets[catId]) delete budgets[catId];
+  await saveBudgetsToDb();
+  showMsg('budgetMsg','success','✅ Budget updated.');
+};
+
+// ===== SETTINGS =====
+function applySettingsUI(){
+  selectCurrency(settings.currency||'GBP', false);
+}
+window.selectCurrency = function(code, markDirty=true){
+  ['GBP','USD','EUR','INR'].forEach(c=>{
+    document.getElementById(`cur-${c}`).className=`currency-option${c===code?' selected':''}`;
+    document.getElementById(`chk-${c}`).style.display=c===code?'inline':'none';
+  });
+  settings.currency=code;
+};
+window.saveSettings = async function(){
+  await saveSettingsToDb();
+  const msg=document.getElementById('settingsSavedMsg');
+  msg.style.display='flex'; setTimeout(()=>msg.style.display='none',3000);
+};
+
+// ===== TABS =====
+window.showTab = function(name, el) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name==='history') renderHistory();
+  if (name==='budgets') renderBudgets();
+  if (name==='settings') applySettingsUI();
+};
+
+function refreshAll() {
+  renderTodayList();
+  const monthKey = `${new Date().getFullYear()}-${pad(new Date().getMonth()+1)}`;
+  const monthTotal = expenses.filter(e=>e.date.startsWith(monthKey)).reduce((s,e)=>s+Number(e.amount),0);
+  document.getElementById('headerMonthTotal').textContent = fmtAmt(monthTotal);
+  const activeTab = document.querySelector('.tab.active');
+  if (activeTab && activeTab.textContent.includes('History')) renderHistory();
+  if (activeTab && activeTab.textContent.includes('Budgets')) renderBudgets();
+}
+
+window.showMsg = function(id, type, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `msg msg-${type}`;
+  el.textContent = text;
+  setTimeout(() => { el.textContent=''; el.className=''; }, 5000);
+};
+</script>
+</body>
+</html>
